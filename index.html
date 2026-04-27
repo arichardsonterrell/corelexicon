@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoreLexicon — Core Vocabulary Analysis</title>
+  <meta name="description" content="CoreLexicon helps speech-language pathologists measure core vocabulary presence in patient speech samples." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ── Header ── -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="app-logo" aria-label="CoreLexicon">
+        <span class="logo-core">Core</span><span class="logo-lexicon">Lexicon</span>
+      </div>
+      <button class="home-btn hidden" id="home-btn" aria-label="Start over">
+        Start Over
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Step indicator ── -->
+  <nav class="step-indicator" aria-label="Progress">
+    <div class="step-dot active" id="step-1" aria-label="Step 1: Task Selection">1</div>
+    <div class="step-line" id="step-line-1"></div>
+    <div class="step-dot" id="step-2" aria-label="Step 2: Speech Sample">2</div>
+    <div class="step-line" id="step-line-2"></div>
+    <div class="step-dot" id="step-3" aria-label="Step 3: Results">3</div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SCREEN 1 — TASK SELECTION
+  ════════════════════════════════════════════════════════════════════ -->
+  <section class="screen active" id="screen1" aria-label="Task Selection">
+
+    <div class="card">
+      <h2 class="screen-heading">Select a Speech Task</h2>
+      <p class="screen-subtext">Select a speech task below to begin analyzing a patient speech sample.</p>
+
+      <div class="field">
+        <label for="task-select" class="field-label">Speech Task</label>
+        <select id="task-select" class="task-select" aria-label="Select speech task">
+          <option value="" disabled selected>Select a task…</option>
+          <option value="1">Peanut Butter and Jelly Sandwich</option>
+          <option value="2">Cinderella Story Retell</option>
+          <option value="3">Broken Window</option>
+          <option value="4">Refused Umbrella</option>
+          <option value="5">Cat Rescue</option>
+        </select>
+      </div>
+
+      <!-- Vocab preview (hidden until task selected) -->
+      <div id="vocab-preview-section" class="hidden">
+        <p class="vocab-preview-label">Core Vocabulary for this task:</p>
+        <div class="vocab-preview" id="vocab-preview">
+          <div class="vocab-col">
+            <div class="vocab-col-header vocab-header-nouns">Nouns</div>
+            <div class="vocab-chips" id="vocab-col-nouns"></div>
+          </div>
+          <div class="vocab-col">
+            <div class="vocab-col-header vocab-header-verbs">Verbs</div>
+            <div class="vocab-chips" id="vocab-col-verbs"></div>
+          </div>
+          <div class="vocab-col" id="vocab-col-funcs-wrap">
+            <div class="vocab-col-header vocab-header-funcs">Function Words</div>
+            <div class="vocab-chips" id="vocab-col-funcs"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="start-analysis-btn" disabled>
+        Start Analysis
+      </button>
+    </div>
+
+    <!-- Citations -->
+    <div class="citations" id="citations">
+      <p>MacWhinney B, Fromm D, Holland A, Forbes M, Wright HH. Automated analysis of the Cinderella story. <em>Aphasiology.</em> 2010;24(6-8):856-868</p>
+      <p>Fromm DA, Forbes M, Holland A, MacWhinney B. PWAs and PBJs: Language for describing a simple procedure. [Abstract]. <em>Arch Clinical Aphasiology.</em> 2013</p>
+      <p>Dalton SG, Richardson JD. Core-lexicon and main-concept production during picture-sequence description in adults without brain damage and adults with aphasia. <em>Am J Speech-Language Pathol.</em> 2015;39(11):1125-1137</p>
+      <p>Tanaka T, Branch W, Dalton SG, Richardson J. It's raining cats: Further development of discourse checklists for picture description tasks. Poster presented at: Annual American Speech-Language Hearing Association: November, 2016; Los Angeles, CA</p>
+    </div>
+
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SCREEN 2 — SPEECH SAMPLE INPUT
+  ════════════════════════════════════════════════════════════════════ -->
+  <section class="screen" id="screen2" aria-label="Speech Sample Input">
+
+    <div class="card">
+      <h2 class="screen-heading">Enter Speech Sample</h2>
+      <p class="screen-subtext" id="screen2-task-name"></p>
+
+      <!-- Type / Speak toggle -->
+      <div class="mode-toggle" role="tablist" aria-label="Input mode">
+        <button class="mode-btn active" id="mode-type-btn" role="tab" aria-selected="true">
+          ✏️ Type
+        </button>
+        <button class="mode-btn" id="mode-speak-btn" role="tab" aria-selected="false">
+          🎤 Speak
+        </button>
+      </div>
+
+      <!-- Editing instruction callout -->
+      <p class="transcript-notice">
+        Review and edit the transcript below before analyzing. Speech recognition may mishear similar sounding words — correct any errors before tapping Analyze Sample.
+      </p>
+
+      <!-- Textarea label -->
+      <label class="textarea-label" for="sample-textarea">Speech Sample Transcript</label>
+
+      <!-- Shared textarea -->
+      <textarea
+        id="sample-textarea"
+        class="sample-textarea"
+        placeholder="Transcript will appear here as you speak. You can also type or paste directly into this field."
+        aria-label="Speech sample transcript"
+        maxlength="5000"
+      ></textarea>
+
+      <!-- Live word counter -->
+      <div class="word-counter" id="word-counter" aria-live="polite">0 words</div>
+
+      <!-- iOS Chrome: voice unavailable notice -->
+      <p id="ios-chrome-notice" class="ios-notice hidden">
+        Voice input is not available in Chrome on iPhone. Please type the transcript, or open this app in Safari for voice input.
+      </p>
+
+      <!-- Type panel (empty — no extra controls needed) -->
+      <div id="type-panel" class="hidden"></div>
+
+      <!-- Speak panel -->
+      <div id="speak-panel" class="hidden">
+        <div class="mic-permission-notice">
+          <strong>Microphone access needed.</strong> When you tap <em>Start Recording</em>, your browser will ask for microphone permission. Tap <strong>Allow</strong> to begin transcribing. No audio is stored — only the text transcript is used.
+        </div>
+
+        <div class="mic-controls">
+          <button class="mic-btn idle" id="mic-toggle-btn" aria-label="Start or stop recording">
+            🎤 Start Recording
+          </button>
+          <div class="recording-indicator hidden" id="recording-indicator" aria-live="assertive">
+            <div class="rec-dot"></div> Recording…
+          </div>
+          <div class="interim-preview" id="interim-preview"></div>
+        </div>
+      </div>
+
+      <div class="btn-row mt-20">
+        <button class="btn btn-primary" id="analyze-btn">
+          Analyze Sample
+        </button>
+        <button class="btn btn-secondary" id="back-to-task-btn">
+          ← Change Task
+        </button>
+      </div>
+      <div class="error-msg" id="analyze-error"></div>
+
+      <!-- Loading overlay -->
+      <div id="analyze-loading" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Analyzing speech sample…</p>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SCREEN 3 — RESULTS
+  ════════════════════════════════════════════════════════════════════ -->
+  <section class="screen" id="screen3" aria-label="Analysis Results">
+
+    <div class="results-header card">
+      <h2 class="screen-heading" id="results-task-name">Results</h2>
+
+      <!-- 4 metric cards -->
+      <div class="metric-cards" id="metric-cards" role="list">
+        <div class="metric-card metric-overall" role="listitem">
+          <div class="metric-label">Overall</div>
+          <div class="metric-score" id="metric-overall">—</div>
+          <div class="metric-pct" id="metric-overall-pct"></div>
+        </div>
+        <div class="metric-card metric-nouns" role="listitem">
+          <div class="metric-label">Nouns</div>
+          <div class="metric-score" id="metric-nouns">—</div>
+          <div class="metric-pct" id="metric-nouns-pct"></div>
+        </div>
+        <div class="metric-card metric-verbs" role="listitem">
+          <div class="metric-label">Verbs</div>
+          <div class="metric-score" id="metric-verbs">—</div>
+          <div class="metric-pct" id="metric-verbs-pct"></div>
+        </div>
+        <div class="metric-card metric-funcs" role="listitem" id="metric-funcs-card">
+          <div class="metric-label">Function Words</div>
+          <div class="metric-score" id="metric-funcs">—</div>
+          <div class="metric-pct" id="metric-funcs-pct"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 category cards -->
+    <div class="category-cards" id="category-cards">
+
+      <!-- Nouns card -->
+      <div class="category-card" id="nouns-card">
+        <div class="category-card-header category-header-nouns">
+          <span class="category-card-title">Nouns</span>
+          <span class="category-card-score" id="nouns-score-badge"></span>
+        </div>
+        <div class="category-card-body">
+          <div class="word-section">
+            <div class="word-section-label word-label-present">Present</div>
+            <div class="chips-wrap" id="nouns-present"></div>
+          </div>
+          <div class="word-section-divider"></div>
+          <div class="word-section">
+            <div class="word-section-label word-label-absent">Absent</div>
+            <div class="chips-wrap" id="nouns-absent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verbs card -->
+      <div class="category-card" id="verbs-card">
+        <div class="category-card-header category-header-verbs">
+          <span class="category-card-title">Verbs</span>
+          <span class="category-card-score" id="verbs-score-badge"></span>
+        </div>
+        <div class="category-card-body">
+          <div class="word-section">
+            <div class="word-section-label word-label-present">Present</div>
+            <div class="chips-wrap" id="verbs-present"></div>
+          </div>
+          <div class="word-section-divider"></div>
+          <div class="word-section">
+            <div class="word-section-label word-label-absent">Absent</div>
+            <div class="chips-wrap" id="verbs-absent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Function Words card -->
+      <div class="category-card hidden" id="funcs-card">
+        <div class="category-card-header category-header-funcs">
+          <span class="category-card-title">Function Words</span>
+          <span class="category-card-score" id="funcs-score-badge"></span>
+        </div>
+        <div class="category-card-body">
+          <div class="word-section">
+            <div class="word-section-label word-label-present">Present</div>
+            <div class="chips-wrap" id="funcs-present"></div>
+          </div>
+          <div class="word-section-divider"></div>
+          <div class="word-section">
+            <div class="word-section-label word-label-absent">Absent</div>
+            <div class="chips-wrap" id="funcs-absent"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Action buttons -->
+    <div class="results-actions card">
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-action" id="print-btn">
+          🖨 Print Results
+        </button>
+        <button class="btn btn-secondary btn-action" id="export-btn">
+          📄 Export Clinical Report
+        </button>
+      </div>
+      <div class="btn-row mt-12">
+        <button class="btn btn-outline btn-action" id="reanalyze-btn">
+          ↺ Re-Analyze
+        </button>
+        <button class="btn btn-primary btn-action" id="new-analysis-btn">
+          + New Analysis
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /.app-wrapper -->
+
+<!-- ── Home confirmation modal ── -->
+<div class="modal-overlay hidden" id="home-modal" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
+  <div class="modal-box">
+    <p class="modal-msg" id="modal-msg">Start a new analysis?<br>Your current progress will not be saved.</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="modal-confirm-btn">Yes, start over</button>
+      <button class="btn btn-secondary" id="modal-cancel-btn">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>
