@@ -2,7 +2,7 @@
 // Update the production URL to match your deployed Render service.
 const BACKEND_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:3001'
-  : 'https://corelexicon-backend.onrender.com';
+  : 'https://corelexicon.onrender.com';
 
 // Chrome on iOS (CriOS) — hide Speak mode, show notice instead.
 // We detect by checking for CriOS *and* an iOS device in the user agent.
